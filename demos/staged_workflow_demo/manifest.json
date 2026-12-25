@@ -1,0 +1,36 @@
+{
+  "schema": "lucid-pptx.manifest.v3.3",
+  "execution_mode": "guided",
+  "academic_mode": false,
+  "total_pages": 3,
+  "storyboard_confirmed": true,
+  "slides": [
+    {
+      "page": 1,
+      "slide_id": "s01_mechanism",
+      "title": "热键击穿会拖垮读链路，请求合并在入口收敛洪峰",
+      "slide_type": "content",
+      "rhythm_role": "mechanism_diagram",
+      "script": "slides/slide_01.py",
+      "confirmed": true
+    },
+    {
+      "page": 2,
+      "slide_id": "s02_latency_chart",
+      "title": "两级热键方案把高峰期 P99 延迟降低了 74%",
+      "slide_type": "evidence",
+      "rhythm_role": "evidence_chart",
+      "script": "slides/slide_02.py",
+      "confirmed": true
+    },
+    {
+      "page": 3,
+      "slide_id": "s03_cost_table",
+      "title": "零新增机器即可达标，内存开销仅占单机预算 3.2%",
+      "slide_type": "evidence",
+      "rhythm_role": "evidence_table",
+      "script": "slides/slide_03.py",
+      "confirmed": true
+    }
+  ]
+}

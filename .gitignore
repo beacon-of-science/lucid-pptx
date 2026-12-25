@@ -1,0 +1,28 @@
+# Python & packaging caches
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+dist/
+build/
+*.egg-info/
+.DS_Store
+Thumbs.db
+
+# Runtime demo outputs & generated artifacts containing local absolute paths
+demos/output/
+demos/staged_tpl_regression/
+demos/skill_behavior_eval/sandboxes/
+demos/skill_behavior_eval/eval_runs.json
+demos/**/build/
+demos/**/*_gate.json
+demos/**/template_map.json
+demos/**/source_map.json
+demos/staged_workflow_demo/renders/
+demos/staged_workflow_demo/renders_final/slide_*.png
+demos/staged_workflow_demo/*.pptx
+demos/academic_bci_showcase/renders_final/slide_*.png
+demos/style_grammar_comparison/editorial/
+demos/style_grammar_comparison/academic/
+demos/style_grammar_comparison/consulting/
+demos/style_grammar_comparison/keynote/

@@ -1,0 +1,68 @@
+{
+  "storyboard_confirmed": true,
+  "slides": [
+    {
+      "page": 1,
+      "slide_id": "s01_cover",
+      "title": "跨被试运动想象脑电解码",
+      "slide_type": "cover",
+      "rhythm_role": "cover_academic",
+      "script": "slides/slide_01.py",
+      "confirmed": true
+    },
+    {
+      "page": 2,
+      "slide_id": "s02_pipeline",
+      "title": "黎曼切空间对齐链路",
+      "slide_type": "content",
+      "rhythm_role": "mechanism_diagram",
+      "script": "slides/slide_02.py",
+      "confirmed": true
+    },
+    {
+      "page": 3,
+      "slide_id": "s03_erp_topo",
+      "title": "ERP 与头皮地形图",
+      "slide_type": "evidence",
+      "rhythm_role": "evidence_erp_topo",
+      "script": "slides/slide_03.py",
+      "confirmed": true
+    },
+    {
+      "page": 4,
+      "slide_id": "s04_focal_tf",
+      "title": "C3 时频 ERSP 单焦点放大",
+      "slide_type": "evidence",
+      "rhythm_role": "evidence_focal_tf",
+      "script": "slides/slide_04.py",
+      "confirmed": true
+    },
+    {
+      "page": 5,
+      "slide_id": "s05_stats",
+      "title": "配对验证与全队列混淆矩阵",
+      "slide_type": "evidence",
+      "rhythm_role": "evidence_paired_cm",
+      "script": "slides/slide_05.py",
+      "confirmed": true
+    },
+    {
+      "page": 6,
+      "slide_id": "s06_ablation",
+      "title": "模块消融实验",
+      "slide_type": "evidence",
+      "rhythm_role": "evidence_ablation",
+      "script": "slides/slide_06.py",
+      "confirmed": true
+    },
+    {
+      "page": 7,
+      "slide_id": "s07_closing",
+      "title": "结论与局限",
+      "slide_type": "closing",
+      "rhythm_role": "conclusion_statement",
+      "script": "slides/slide_07.py",
+      "confirmed": true
+    }
+  ]
+}

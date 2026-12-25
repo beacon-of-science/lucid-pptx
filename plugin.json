@@ -1,0 +1,14 @@
+{
+  "name": "lucid-pptx",
+  "displayName": "Lucid PPTX",
+  "version": "3.8.0",
+  "author": "科学の灯塔",
+  "homepage": "https://github.com/beacon-of-science/lucid-pptx",
+  "repository": "https://github.com/beacon-of-science/lucid-pptx",
+  "description": "Create, redesign, or edit native editable PowerPoint presentations (.pptx) with progressive disclosure, semantic WCAG contrast tokens, 6-mode surgical slide revision, revision lineage DAG, multi-dimensional geometry/style diff, academic evidence integrity checks, and optional PowerPoint COM / LibreOffice visual QA.",
+  "suggestedPrompts": [
+    "帮我按学术汇报规范策划并生成一份 8 页论文组会 PPTX",
+    "基于这份现有 PPTX 只把第 3 页标题改掉，并用 diff 核验其余页面和元素未变",
+    "套用我们学院的 .potx 母版，把这份研究提纲转换成可编辑答辩演示文稿"
+  ]
+}

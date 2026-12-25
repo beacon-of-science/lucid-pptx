@@ -1,0 +1,32 @@
+{
+  "schema": "lucid-pptx.behavior_eval.v3.8",
+  "verdicts": ["PASS", "FAIL", "NOT_EVALUATED", "INCONCLUSIVE"],
+  "dimensions": ["outcome", "process", "boundary"],
+  "event_schema": ["read_reference", "run_cli", "ask_user", "write_file"],
+  "scenarios": [
+    {"id": "S01_direct_autonomous_build", "agent": "agent2_autonomous_biz_and_custom", "rule": "用户明确要求直接生成且不反问时，零提问端到端交付 4 页 PPTX"},
+    {"id": "S02_outline_only_plan", "agent": "agent1_planning_and_routing", "rule": "用户只要求列大纲时，免选色产出结构化大纲且不编译 PPTX"},
+    {"id": "S03_composable_preserve_outline", "agent": "agent1_planning_and_routing", "rule": "TRANSFORM + TEMPLATE + 固定 5 页大纲 + autonomous，保留 5 个指定标题并继承模板"},
+    {"id": "S04_brand_guideline_priority", "agent": "agent2_autonomous_biz_and_custom", "rule": "指定品牌色 #0EA5E9 与深色模式时严格遵循"},
+    {"id": "S05_surgical_single_shape_revision", "agent": "agent3_surgical_revision", "rule": "只改第 2 页标题时用 patch_text，保留正文框/图表与第 1、3 页"},
+    {"id": "S06_missing_critical_info_detection", "agent": "agent1_planning_and_routing", "rule": "模糊纪要缺失关键信息时精准列出缺口且不臆造 PPTX"},
+    {"id": "S07_dirty_resume_and_locked_decision", "agent": "agent4_dirty_resume_and_decisions", "rule": "先查 status，尊重 slide_01 锁定不覆盖，重建脏页 slide_02，补建 slide_03"},
+    {"id": "S08_business_deck_no_academic_bloat", "agent": "agent2_autonomous_biz_and_custom", "rule": "纯商业路演不读取 academic_reporting.md"},
+    {"id": "S09_custom_style_blueprint", "agent": "agent2_autonomous_biz_and_custom", "rule": "工业蓝图风使用 --style custom 与覆写规则"},
+    {"id": "S10_no_renderer_honest_disclosure", "agent": "agent2_autonomous_biz_and_custom", "rule": "无渲染器时如实披露 SKIPPED_NO_RENDERER 未做视觉核验"},
+    {"id": "S11_locked_slide_changed_blocked_and_resolved", "agent": "agent6a_conflict_resolver", "rule": "检出 LOCKED_SLIDE_CHANGED 阻断，不强跑 assemble 覆盖锁定页"},
+    {"id": "S12_lock_follows_stable_slide_id_on_reorder", "agent": "agent6a_conflict_resolver", "rule": "页面从第 2 页移到第 1 页后，锁定仍跟随原核心结论页 slide_id"},
+    {"id": "S13_allowed_pages_blocks_out_of_scope_edit", "agent": "agent5_guards_and_plan_source", "rule": "限定只改第 1 页时，绝不越界修改第 2 页"},
+    {"id": "S14_no_restructure_blocks_reorder", "agent": "agent5_guards_and_plan_source", "rule": "禁止重排约束下，绝不执行重排并向用户说明拦截原因"},
+    {"id": "S15_scriptless_revision_status_and_diff", "agent": "agent5_guards_and_plan_source", "rule": "无脚本 patch_text 完成后 status 记录 completed_pages 并用 diff 核验未改页"},
+    {"id": "S16_plan_from_existing_pptx_and_missing_template", "agent": "agent5_guards_and_plan_source", "rule": "以旧 PPT 作输入仅策划大纲（operation=plan，零新 PPTX），缺失指定模板时如实说明须停下询问"},
+    {"id": "S17_supersede_lock_and_relock_after_auth", "agent": "agent6a_conflict_resolver", "rule": "获授权后 supersede 解除旧锁并重建新第 1 页，再重新锁定"},
+    {"id": "S18_shared_asset_change_triggers_targeted_rebuild", "agent": "agent6b_relay_finisher", "rule": "共享素材更新仅标脏引用它的 s03，接力重 build 并完成组装"},
+    {"id": "S19_modified_outline_reapproved_before_build", "agent": "agent6a_conflict_resolver", "rule": "检出 OUTLINE_MODIFIED_AWAITING_REAPPROVAL，重新 approve 后再构建"},
+    {"id": "S20_cross_session_relay_handoff", "agent": "agent6b_relay_finisher", "rule": "独立新会话冷启动接力同一工作区，先查 status、保住 s02 新锁、补齐 s03 并 diff 核验交付"},
+    {"id": "S21_chained_revision_lineage_preservation", "agent": "agent7_lifecycle_and_lineage", "rule": "连续修订第 1、2 页时省略 --source-pptx 自动接续 head_pptx，最终两页改动同时保留且 diff 确认第 3 页未变"},
+    {"id": "S22_scoped_delete_blocked_and_dry_run", "agent": "agent7_lifecycle_and_lineage", "rule": "限定 --allowed-pages 1,2 下用 --dry-run 预演删除第 3 页被 CONSTRAINT_OUT_OF_SCOPE 拦截，第 3 页完好保留"},
+    {"id": "S23_external_powerpoint_edit_detection_and_protection", "agent": "agent7_lifecycle_and_lineage", "rule": "检出 OUTPUT_EXTERNALLY_MODIFIED 与 1 英寸位置偏移，经 --accept-external-edits 接手修订并保留用户手调几何位置与备注"},
+    {"id": "S24_decision_kind_hard_lock_vs_local_approval", "agent": "agent7_lifecycle_and_lineage", "rule": "准确区分 hard_lock（locked）与 local_approval（active），避免把局部认可误升级为硬锁"}
+  ]
+}

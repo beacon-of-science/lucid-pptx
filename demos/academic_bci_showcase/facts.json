@@ -1,0 +1,254 @@
+{
+  "schema": "lucid-pptx.facts.v3.4",
+  "study": {
+    "sample_size": 18,
+    "sample_unit": "被试",
+    "class_count": 4,
+    "trials_per_class": 60,
+    "total_trials": 4320,
+    "validation": "LOSO",
+    "data_nature": "simulated",
+    "delta_unit": "percentage_points"
+  },
+  "raw_data": {
+    "before_acc": [
+      58.2,
+      61.5,
+      63.0,
+      64.8,
+      65.1,
+      66.4,
+      67.2,
+      68.0,
+      68.5,
+      69.1,
+      70.3,
+      71.2,
+      72.0,
+      72.8,
+      73.5,
+      74.2,
+      75.8,
+      77.1
+    ],
+    "after_acc": [
+      73.3,
+      75.8,
+      75.8,
+      80.8,
+      76.5,
+      64.6,
+      80.8,
+      78.9,
+      83.0,
+      78.9,
+      83.5,
+      70.3,
+      83.7,
+      85.2,
+      83.6,
+      82.8,
+      85.0,
+      84.6
+    ],
+    "confusion_classes": [
+      "左手",
+      "右手",
+      "双脚",
+      "舌头"
+    ],
+    "confusion_matrix_pooled": [
+      [
+        882,
+        72,
+        72,
+        54
+      ],
+      [
+        54,
+        900,
+        54,
+        72
+      ],
+      [
+        90,
+        72,
+        828,
+        90
+      ],
+      [
+        72,
+        72,
+        90,
+        846
+      ]
+    ]
+  },
+  "locked_metrics": {
+    "subject_level_significance_tested": false,
+    "paired_stats": {
+      "metric_name": "准确率",
+      "unit": "percentage_points",
+      "unit_zh": "个百分点",
+      "n": 18,
+      "improved_count": 16,
+      "declined_count": 2,
+      "tied_count": 0,
+      "before_mean": 68.82,
+      "after_mean": 79.28,
+      "before_sd": 5.1,
+      "after_sd": 5.67,
+      "before_median": 68.8,
+      "after_median": 80.8,
+      "before_iqr": [
+        65.42,
+        72.6
+      ],
+      "after_iqr": [
+        75.97,
+        83.57
+      ],
+      "diff_of_medians": 12.0,
+      "median_of_diffs": 11.55,
+      "diff_iqr": [
+        9.35,
+        13.5
+      ],
+      "mean_diff": 10.47,
+      "sd_diff": 4.89,
+      "mean_diff_ci95": [
+        8.117,
+        12.406
+      ],
+      "median_of_diffs_ci95": [
+        9.646,
+        13.2
+      ],
+      "cohens_dz": 2.14,
+      "cohens_dav": 1.94,
+      "wilcoxon_w": 3.0,
+      "wilcoxon_p": 3.814697265625e-05,
+      "wilcoxon_method": "exact_dp",
+      "p_text": "p < 0.001",
+      "max_decline": -1.8,
+      "stat_bracket_zh": "Wilcoxon p < 0.001, d_z = 2.14 (n = 18)",
+      "headline_zh": "对齐使 18 名被试中有 16 名准确率上升，个体提升量中位数 +11.55 个百分点",
+      "strip_zh": "数据性质：模拟基准 · 双侧 Wilcoxon 符号秩检验（p < 0.001）· 配对效应量 d_z = 2.14 · 两组中位数 68.8% → 80.8%（差值 +12.0 个百分点）"
+    },
+    "confusion_stats": {
+      "classes": [
+        "左手",
+        "右手",
+        "双脚",
+        "舌头"
+      ],
+      "scope": "pooled_all_subjects",
+      "matrix_total": 4320,
+      "accuracy_pct": 80.0,
+      "macro_f1": 0.7998,
+      "macro_f1_2dp": "0.80",
+      "kappa": 0.7333,
+      "per_class": [
+        {
+          "class": "左手",
+          "support": 1080,
+          "precision": 0.8033,
+          "recall": 0.8167,
+          "f1": 0.8099
+        },
+        {
+          "class": "右手",
+          "support": 1080,
+          "precision": 0.8065,
+          "recall": 0.8333,
+          "f1": 0.8197
+        },
+        {
+          "class": "双脚",
+          "support": 1080,
+          "precision": 0.7931,
+          "recall": 0.7667,
+          "f1": 0.7797
+        },
+        {
+          "class": "舌头",
+          "support": 1080,
+          "precision": 0.7966,
+          "recall": 0.7833,
+          "f1": 0.7899
+        }
+      ],
+      "scope_caption_zh": "全队列汇总（共 4,320 试次）"
+    },
+    "ablation_stats": {
+      "full_mean": 80.2,
+      "unit": "percentage_points",
+      "worst_drop_name": "传统 CSP + LDA 基线",
+      "worst_drop_pp": -16.0,
+      "mpl_variants": [
+        {
+          "name": "完整方法（收缩+对齐）",
+          "mean": 80.2,
+          "err": 2.4,
+          "is_full": true
+        },
+        {
+          "name": "去除频带分选",
+          "mean": 75.8,
+          "err": 2.9,
+          "is_full": false
+        },
+        {
+          "name": "去除 LW 收缩",
+          "mean": 73.1,
+          "err": 3.5,
+          "is_full": false
+        },
+        {
+          "name": "去除黎曼均值白化对齐",
+          "mean": 68.1,
+          "err": 4.1,
+          "is_full": false
+        },
+        {
+          "name": "传统 CSP + LDA 基线",
+          "mean": 64.2,
+          "err": 4.6,
+          "is_full": false
+        }
+      ],
+      "table_rows": [
+        [
+          "完整方法（收缩+对齐）",
+          "80.2%",
+          "2.4",
+          "基准"
+        ],
+        [
+          "去除频带分选",
+          "75.8%",
+          "2.9",
+          "-4.4"
+        ],
+        [
+          "去除 LW 收缩",
+          "73.1%",
+          "3.5",
+          "-7.1"
+        ],
+        [
+          "去除黎曼均值白化对齐",
+          "68.1%",
+          "4.1",
+          "-12.1"
+        ],
+        [
+          "传统 CSP + LDA 基线",
+          "64.2%",
+          "4.6",
+          "-16.0"
+        ]
+      ]
+    }
+  }
+}
