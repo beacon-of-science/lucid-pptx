@@ -378,7 +378,7 @@ def main() -> int:
         )
         rev_out = tmp / "revised_3slides.pptx"
         rc_rv, rep_rv = _run_uv("deck_cli.py", ["revise-page", "--workspace", str(ws_rev), "--page", "2", "--out", str(rev_out), "--render"])
-        _assert(rc_rv == 0 and rep_rv["status"] == "PASS" and rep_rv["render_status"] == "RENDER_OK", f"revise-page failed: {rep_rv}")
+        _assert(rc_rv == 0 and rep_rv["status"] == "PASS" and rep_rv["render_status"] in ("RENDER_OK", "SKIPPED_NO_RENDERER"), f"revise-page failed: {rep_rv}")
         # 校验第 1、3 页原文丝毫未变，第 2 页已更新
         from pptx import Presentation as _P
         prs_chk = _P(str(rev_out))
