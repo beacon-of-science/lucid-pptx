@@ -7,119 +7,127 @@
 
 简体中文 | [English](./README.en.md)
 
-面向 AI 编程与研究助手的开源 Skill 与 Python SDK，用于策划、生成、检查和按需局部修订**原生可编辑 PowerPoint（`.pptx`）**演示文稿。
+一套给 AI 助手（Antigravity、Claude Code、Codex 等）用的 PPT 制作技能。它生成的每一页都是**原生可编辑的 PowerPoint（`.pptx`）**——文本框、原生图表、表格和流程图在 PowerPoint 里都能直接点开改，不是死图片，也不是只能看不能改的网页。
 
-仓库采用标准 `skills/lucid-pptx/` 布局，根目录提供 `plugin.json`，可直接用于 Antigravity 插件、`skills.sh`（`npx skills add`）以及 Claude Code、Codex 等支持 Agent Skill 目录规范的宿主。
+从零策划一整套汇报、把论文或笔记转成 PPT、套用学校或公司的 `.potx` 母版，或者对着现成的 PPT 只改某一页、某一行字，都可以直接交给它。
 
-## 解决什么问题
+## 为什么不直接让 AI 写脚本做 PPT
 
-常规 AI 生成 PPT 常见四类毛病：所有页面套同一套模板导致视觉疲劳、提示词过长挤占模型注意力、修改一页顺带冲掉别的页面或用户手调结果，以及学术汇报中图表数据与标题结论对不上号。
+直接喊模型生成 PPT，用两次就会撞上三个窝火问题：
 
-Lucid PPTX 用一套精简的入口文档配合可校验的 Python 执行层把这些问题拆开处理：
+1. **满眼“AI 味”模板套娃**：不管讲什么选题，做出来都是差不多的蓝紫或青绿卡片墙，字塞得满满当当，有时深色背景上还蹦出看不清的浅色字。
+2. **改一句话毁掉一整页**：你只想改第 3 页的标题，它却把整页推倒重画；你在 PowerPoint 里刚手动挪好的框、补上的备注，下一轮修改全给冲掉了。
+3. **科研汇报数字对不上号**：标题写“提升 12.4%”，图表画的是另一组数，前后页的样本量、试次总数自己打架。
 
-- **65 行渐进式入口 + 9 份按需参考手册**：`SKILL.md` 只保留任务路由、约束边界与参考手册加载索引。商业路演不会误读科研统计规范，局部改字不必通读整套视觉映射表。支持组合式路由（`create` / `transform` / `template` / `revise` / `resume` / `plan` × `guided` / `fast` / `autonomous`）。
-- **零固定默认色与组件级 WCAG 对比度检查**：禁用固定蓝色回退；颜色来源限定为用户显式指定、参考图提取、`.potx` 母版无损继承或经授权自动派生。内置 `light` / `paper` / `dark` 三套语义配色变量，将对比度校验覆盖到深色节点、表头、图例与数据标签等实际组件。
-- **四种独立构图语言与自定义风格入口**：在完全相同的主色下，`editorial`、`academic`、`consulting`、`keynote` 各自拥有不同的网格骨架与视觉语法，并支持通过 `custom` 风格覆写扩展。
-- **六种手术式局部修订与版本继承链**：区分 `patch_text`、`replace_asset`、`update_chart`、`restyle`、`rebuild_page` 与 `restructure`。决定账本绑定稳定 `lucid:id`，区分 `preference`、`project_constraint`、`local_approval`、`hard_lock` 与 `temporary_trial` 五种性质；连续修订通过 `parent_revision_id` 与 SHA-256 形成有向继承链，防止旧稿覆盖新改动；支持 `--dry-run` 零副作用影响预演。
-- **外部手调检测与四维 `diff`**：工作区状态区分 `completed`、`missing`、`externally_modified`、`superseded`、`failed` 与 `pending` 六种产物状态。用户在 PowerPoint 中手动移动元素或修改备注后，工具默认拦截覆盖（`OUTPUT_EXTERNALLY_MODIFIED`），须经四维（内容、几何布局、样式、全局）`diff` 核对并显式传入 `--accept-external-edits` 后方可接续。
-- **学术汇报单源证据引擎**：`evidence_engine.py` 从同一份实验数据自动派生图表数值、配对统计检验、效应量、混淆矩阵试次口径与证据条，拦截跨页样本量冲突、模拟数据误称临床实测及无检验支撑的夸大表述。
-- **可选会话安全真机渲染校验**：自动探测本机 PowerPoint COM 或 LibreOffice + `pdftoppm`，在独立临时目录逐页导出预览并拼接 Contact Sheet，不关闭用户已打开的 PowerPoint 窗口；无渲染器环境诚实返回 `SKIPPED_NO_RENDERER`，存在渲染器但导出失败时返回 `RENDER_FAILED` 与非零退出码。
+Lucid PPTX 就是按正常人做 PPT 的规矩把这三件事兜住：**先想清楚再画，改哪动哪，数据算准再往页面上填。**
 
-## 效果示例
+## 它是怎么做 PPT 的
 
-### 同一主色（`#1D4E5F`）下的四种构图语言
+```mermaid
+flowchart LR
+    A["1. 搞清用途，选风格和主色"] --> B["2. 拆大纲与每页分镜"]
+    B --> C["3. 逐页生成原生图表与版面"]
+    C --> D["4. 自动查错与（可选）导图复核"]
+```
+
+- **不写死默认配色，同一种颜色也能排出不同气质**：不靠固定模板硬套。你可以自己选颜色、给一张参考图让它取色，或者直接继承母版里的主题色；同一主色下，内置杂志风、学术汇报、咨询拆解、发布会大字四种不同的版面骨架，也能按你的要求定制风格。字体大小和对比度会自动把关，避开投影看不清的暗字和蚂蚁字。
+- **按正常节奏推进，不瞎猜也不瞎问**：做正式汇报时，先定大纲和每页放什么，你点头了再逐页生成；赶时间可以直接让它一次做完；如果只想要一份提纲，它绝不会自作主张去生成 PPT 文件。
+- **科研图表和结论同源**：做组会或答辩汇报时，图表数值、配对统计、效应量、混淆矩阵试次总数和标题里的数字从同一份数据算出来，还会提醒你别把模拟数据写成真实实验发现。
+- **真能“只改这一下”，还护着你的手动微调**：改标题就只动标题框，改一张图不会碰旁边的表格；你锁住满意的页面后，就算调换了页码顺序也不会被误改。如果你自己在 PowerPoint 里手动挪过元素或加过备注，它会先对比差异提醒你，不会闷头覆盖。
+
+## 做出来长什么样
+
+### 同一种主色（`#1D4E5F`），四种不同的版面骨架
+
+下面四页用了完全一样的主色，分别是杂志风（Editorial，适合故事与案例拆解）、学术风（Academic，适合论文与实验汇报）、咨询风（Consulting，适合方案与数据对比）和发布会风（Keynote，适合大字观点展示）。
 
 ![四种风格相同主色构图对比](./demos/style_grammar_comparison/style_comparison_sheet.png)
 
-### 学术汇报单源证据演示（7 页 EEG/BCI 模拟案例 Contact Sheet）
+### 7 页脑电 / 脑机接口组会汇报实测
 
-完整演示文件位于 [`demos/academic_bci_showcase/academic_bci_showcase.pptx`](./demos/academic_bci_showcase/academic_bci_showcase.pptx)，所有统计指标、效应量与试次口径均由 [`demos/academic_bci_showcase/facts.json`](./demos/academic_bci_showcase/facts.json) 统一派生并注明模拟数据性质。
+一套完整跑通的模拟学术汇报，原稿在 [`demos/academic_bci_showcase/academic_bci_showcase.pptx`](./demos/academic_bci_showcase/academic_bci_showcase.pptx)，所有统计指标、效应量与试次口径都由 [`demos/academic_bci_showcase/facts.json`](./demos/academic_bci_showcase/facts.json) 统一算出，页面上也标明了模拟数据性质。
 
 ![学术汇报 Contact Sheet](./demos/academic_bci_showcase/renders_final/contact_sheet.png)
 
-## 目录结构
+## 安装与上手
 
-```text
-lucid-pptx/
-├── plugin.json                        # Antigravity 插件清单
-├── .github/workflows/ci.yml           # Ubuntu + Windows 双平台 CI
-├── skills/lucid-pptx/
-│   ├── SKILL.md                       # 65 行渐进式入口
-│   ├── references/                    # 9 份按需加载参考手册
-│   └── scripts/
-│       ├── deck_cli.py                # 11 个子命令薄入口 CLI（891 行）
-│       ├── _core/                     # 10 个内部模块（错误协议/守卫/版本链/状态机/依赖图）
-│       ├── inspect_template.py        # 母版嗅探与四维几何/样式 diff
-│       ├── lucid_kit.py               # 原生可编辑 PPTX 组件与手术式修订函数
-│       ├── palette_engine.py          # 动态配色派生与 WCAG 对比度审计
-│       ├── layout_gate.py             # 布局、对比度、视觉节奏与证据门禁
-│       ├── evidence_engine.py         # 学术统计派生与口径核对
-│       ├── visual_engines.py          # 科研图表与原生矢量图形渲染
-│       ├── render_qa.py               # 会话安全真机渲染与 Contact Sheet 生成
-│       └── validate_skill.py          # 零第三方依赖静态结构校验器
-└── demos/
-    ├── test_review_v37_12cases.py     # 12 项独立压力回归用例
-    ├── test_v3_audit_regressions.py   # 36 项全量对抗回归测试
-    ├── skill_behavior_eval/           # 24 场景跨宿主行为评测框架
-    ├── academic_bci_showcase/         # 7 页学术汇报案例
-    └── staged_workflow_demo/          # 3 页分阶段工作流案例
-```
+### 准备环境
 
-## 安装方式
+- **Python 3.10 或更高版本**
+- 推荐装上 [`uv`](https://docs.astral.sh/uv/)，脚本会自动拉取 `python-pptx`、`matplotlib` 等依赖，不用自己折腾虚拟环境。
+- **可选渲染复核**：本机如果装了 PowerPoint（Windows）或 LibreOffice，它会自动导出预览图和整册缩略图帮你检查排版；没装也能正常生成和检查 `.pptx`，不会报错卡住。
 
-### 方式 1：通过 `skills.sh` CLI 安装
+### 安装
+
+一行命令安装（适用于支持 `skills.sh` 的宿主）：
 
 ```bash
 npx skills add beacon-of-science/lucid-pptx
 ```
 
-### 方式 2：作为 Antigravity 插件安装
+或者作为 Antigravity 插件直接克隆：
 
 ```bash
+# macOS / Linux
 git clone https://github.com/beacon-of-science/lucid-pptx.git ~/.gemini/config/plugins/lucid-pptx
-```
 
-Windows PowerShell：
-
-```powershell
+# Windows PowerShell
 git clone https://github.com/beacon-of-science/lucid-pptx.git "$env:USERPROFILE\.gemini\config\plugins\lucid-pptx"
 ```
 
-### 方式 3：从 GitHub Releases 离线安装
+<details>
+<summary>其他安装方式（独立 Skill / 离线 ZIP 下载）</summary>
 
-前往 [Releases 页面](https://github.com/beacon-of-science/lucid-pptx/releases) 下载对应版本的发行包并校验 `SHA256SUMS.txt`：
+前往 [Releases 页面](https://github.com/beacon-of-science/lucid-pptx/releases) 下载对应发行包：
 
-- `lucid-pptx-skill-v3.8.0.zip`：解压出 `lucid-pptx/` 目录，放入 `.agents/skills/`、`~/.claude/skills/`、`~/.codex/skills/` 或 `~/.gemini/config/skills/`。
+- `lucid-pptx-skill-v3.8.0.zip`：解压出 `lucid-pptx/` 文件夹，放到 `.agents/skills/`、`~/.claude/skills/`、`~/.codex/skills/` 或 `~/.gemini/config/skills/`。
 - `lucid-pptx-plugin-v3.8.0.zip`：完整插件包，解压到 `~/.gemini/config/plugins/lucid-pptx/`。
+- 同页提供 `SHA256SUMS.txt` 方便校验文件完整性。
 
-## 环境要求
+</details>
 
-- **Python 3.10+**
-- 推荐安装 [`uv`](https://docs.astral.sh/uv/)，脚本顶部已声明 PEP 723 依赖（`python-pptx>=1.0.2`、`lxml>=5.0.0`、`Pillow>=10.0.0`、`matplotlib>=3.9.0`、`numpy>=1.26.0`），可零配置自动运行；也可手动 `pip install` 上述依赖直接以 `python` 调用。
-- 可选渲染依赖：Windows 上安装 Microsoft PowerPoint（COM 导出），或跨平台安装 LibreOffice + `pdftoppm`。
+### 装好以后怎么跟 AI 说
 
-## 本地验证
+不用背任何命令，在新对话里直接提需求就行：
+
+- `帮我做一份 8 页的组会汇报 PPT，讲分布式缓存热点治理，先列大纲给我看。`
+- `根据这篇论文，套用桌面的 school_template.potx 做一份 10 分钟硕士答辩 PPT。`
+- `把 report_v1.pptx 第 3 页的标题改成“核心实验结果”，这一页的图表和其他页都别动。`
+- `我刚在 PowerPoint 里手动调过 rev_01.pptx 第 2 页的位置，你先看我改了哪，保留我的手调，再把副标题换成“终审版”。`
+
+## 目录结构
+
+```text
+lucid-pptx/
+├── plugin.json                        # 插件清单
+├── skills/lucid-pptx/
+│   ├── SKILL.md                       # 技能总入口
+│   ├── references/                    # 9 份按需查阅的设计与操作手册
+│   └── scripts/                       # PPT 生成、配色、检查、对比与渲染脚本
+└── demos/
+    ├── academic_bci_showcase/         # 7 页学术汇报案例
+    ├── staged_workflow_demo/          # 3 页分阶段流程案例
+    ├── style_grammar_comparison/      # 四种风格同色对比图
+    ├── skill_behavior_eval/           # 24 场景行为评测框架
+    ├── test_review_v37_12cases.py     # 12 项边界与修订保护回归
+    └── test_v3_audit_regressions.py   # 36 项综合回归测试
+```
+
+<details>
+<summary>开发者本地自检与回归测试</summary>
+
+如果手动用 `pip` 安装了 `python-pptx`、`lxml`、`Pillow`、`matplotlib`、`numpy`，可以直接跑：
 
 ```bash
-# 1. 零第三方依赖静态自检
 python -B skills/lucid-pptx/scripts/validate_skill.py
-
-# 2. 12 项边界与生命周期压力回归
 python -B demos/test_review_v37_12cases.py
-
-# 3. 36 项全量对抗回归（含单页/全册门禁一致、深色对比度、证据核验、版本继承与依赖失效）
 python -B demos/test_v3_audit_regressions.py
 ```
 
-使用 `uv` 运行时，直接将上述命令中的 `python -B` 替换为 `uv run`（或为测试脚本附带对应 `--with` 依赖）。
+使用 `uv` 时把 `python -B` 换成 `uv run`（或为测试脚本加上对应 `--with` 依赖）即可。
 
-## v3.8.0 验证摘要
+</details>
 
-- `validate_skill.py`：`PASS`（`SKILL.md` 65 行、`deck_cli.py` 891 行、9 个顶层脚本、10 个 `_core/` 模块、9 份参考手册、22 条文档命令校验通过，0 错误 0 警告）。
-- `demos/test_review_v37_12cases.py`：`12/12 ALL_PASS`。
-- `demos/test_v3_audit_regressions.py`：`36/36 ALL_PASS`。
-- 行为评测框架（`demos/skill_behavior_eval/`）：24 个场景（`S01..S24`）本地实跑 `24/24 PASS`（其中 `S21–S24` 由独立新会话在零内部参数提示下完成）。
+## License
 
-## 许可协议
-
-本项目采用 [MIT License](./LICENSE) 开源。
+[MIT License](./LICENSE) — Copyright (c) 2026 科学の灯塔

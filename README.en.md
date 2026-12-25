@@ -7,64 +7,114 @@
 
 [简体中文](./README.md) | English
 
-An open-source Agent Skill and Python SDK for planning, building, auditing, and surgically revising **native editable PowerPoint (`.pptx`)** presentations.
+A PowerPoint skill for AI assistants (Antigravity, Claude Code, Codex, and compatible hosts). Every slide it builds is a **native, editable `.pptx`**—text boxes, charts, tables, and diagrams can all be clicked and edited directly in PowerPoint, not flattened images or web-only slides.
 
-The repository uses the standard `skills/lucid-pptx/` layout alongside a root `plugin.json`, making it compatible with Antigravity Plugins, `skills.sh` (`npx skills add`), Claude Code, Codex, and other hosts following the Agent Skills directory convention.
+Use it to plan a deck from scratch, turn a paper or notes into slides, fill a school or company `.potx` template, or tweak a single title on an existing deck without breaking anything else.
 
-## Key Capabilities
+## Why Not Just Ask AI to Script a PPTX?
 
-- **65-line progressive-disclosure entry + 9 on-demand references**: `SKILL.md` holds task routing, constraint boundaries, and a reference loading index. Business decks skip academic statistics guides, and single-line text edits skip visual layout catalogs. Supports composable routing (`create` / `transform` / `template` / `revise` / `resume` / `plan` × `guided` / `fast` / `autonomous`).
-- **No hardcoded default blue & component-level WCAG checks**: Every palette explicitly records its source (user-specified, image-extracted, `.potx` template-inherited, or authorized auto-derived). Semantic tokens cover `light`, `paper`, and `dark` modes, checking actual contrast on dark diagram nodes, headers, legends, and data labels.
-- **Four distinct visual grammars + `custom` style overrides**: Under the exact same primary hex, `editorial`, `academic`, `consulting`, and `keynote` apply distinct grid skeletons and composition strategies, with `custom` overrides available for bespoke brand or thematic systems.
-- **Six surgical revision modes & revision lineage DAG**: Separates `patch_text`, `replace_asset`, `update_chart`, `restyle`, `rebuild_page`, and `restructure`. The decision ledger binds to stable `lucid:id` slide identities across five decision kinds (`preference`, `project_constraint`, `local_approval`, `hard_lock`, `temporary_trial`). Chained revisions track `parent_revision_id` and SHA-256 fingerprints to block stale-source overwrites, and `--dry-run` previews impact with zero side effects.
-- **External edit protection & four-dimension `diff`**: Artifact status tracks six explicit states (`completed`, `missing`, `externally_modified`, `superseded`, `failed`, `pending`). Manual PowerPoint edits trigger `OUTPUT_EXTERNALLY_MODIFIED` until inspected with the multi-dimensional (`content`, `layout`, `style`, `overall`) `diff` command and explicitly accepted with `--accept-external-edits`.
-- **Single-source academic evidence engine**: `evidence_engine.py` derives chart values, paired statistics, effect sizes, confusion-matrix trial totals, and evidence bars from the same structured dataset, catching cross-slide sample-size conflicts and overclaimed prose.
-- **Optional session-safe visual QA**: Auto-detects Microsoft PowerPoint COM or LibreOffice + `pdftoppm`, exports per-slide PNGs inside isolated temp directories (never clobbering existing previews or killing open PowerPoint sessions), and stitches Contact Sheets. Reports `SKIPPED_NO_RENDERER` honestly when unavailable and `RENDER_FAILED` with a non-zero exit code when a detected renderer fails.
+Anyone who has tried prompting a model to generate slides quickly hits three frustrations:
 
-## Showcase
+1. **Every deck looks like the same AI template**: Identical card grids, walls of text, and dark-mode slides where the text is barely readable on a projector.
+2. **One tiny edit breaks the whole slide**: Ask to reword a headline on slide 3 and the whole slide gets redrawn—wiping out the positioning tweaks and speaker notes you just made in PowerPoint.
+3. **Research numbers drift out of sync**: The slide title claims a 12.4% gain, the chart plots a different set of numbers, and sample sizes contradict each other across pages.
 
-### Four Visual Grammars with an Identical Primary Color (`#1D4E5F`)
+Lucid PPTX solves these by following the way people actually make good decks: **plan first, change only what you ask to change, and compute numbers from one source of truth.**
+
+## How It Works
+
+```mermaid
+flowchart LR
+    A["1. Clarify goal, style & color"] --> B["2. Outline & storyboard"]
+    B --> C["3. Build native slides one by one"]
+    C --> D["4. Automated checks & optional render"]
+```
+
+- **No hardcoded default colors, four distinct layouts**: Pick your own accent color, extract one from a reference image, or inherit your template's theme. Under the exact same color, choose from four distinct layout grammars—Editorial, Academic, Consulting, and Keynote—or define a custom style. Font sizes and text contrast are checked automatically.
+- **Follows your pace**: For important presentations, it drafts the outline and slide plan before building; in a hurry, tell it to finish end-to-end; if you only ask for an outline, it won't prematurely generate a `.pptx`.
+- **Single-source numbers for research talks**: Chart data, paired statistics, effect sizes, confusion-matrix trial counts, and slide titles are derived from the same dataset, with simulated data clearly labeled.
+- **True surgical edits that respect manual tweaks**: Editing a headline touches only that text box. Locked slides stay protected even when you reorder pages. If you manually adjust a layout or note in PowerPoint, it checks the diff and alerts you instead of silently overwriting your work.
+
+## What It Produces
+
+### Four Distinct Layouts Using the Same Primary Color (`#1D4E5F`)
 
 ![Style Grammar Comparison](./demos/style_grammar_comparison/style_comparison_sheet.png)
 
-### Single-Source Academic Reporting (7-Slide Simulated EEG/BCI Contact Sheet)
+### 7-Slide Simulated EEG / BCI Group Meeting Deck
 
-Source deck: [`demos/academic_bci_showcase/academic_bci_showcase.pptx`](./demos/academic_bci_showcase/academic_bci_showcase.pptx). All headline statistics, effect sizes, and trial counts are derived from [`demos/academic_bci_showcase/facts.json`](./demos/academic_bci_showcase/facts.json) and explicitly labeled as simulated data.
+Source deck: [`demos/academic_bci_showcase/academic_bci_showcase.pptx`](./demos/academic_bci_showcase/academic_bci_showcase.pptx). Every reported metric, effect size, and trial total comes from [`demos/academic_bci_showcase/facts.json`](./demos/academic_bci_showcase/facts.json) and is clearly marked as simulated data.
 
 ![Academic BCI Contact Sheet](./demos/academic_bci_showcase/renders_final/contact_sheet.png)
 
-## Installation
+## Installation & Quick Start
 
-### Option 1: Install via `skills.sh`
+### Requirements
+
+- **Python 3.10+**
+- Recommended: [`uv`](https://docs.astral.sh/uv/), which automatically installs `python-pptx`, `lxml`, `Pillow`, `matplotlib`, and `numpy` on demand.
+- **Optional rendering**: Microsoft PowerPoint (Windows) or LibreOffice lets it export slide PNGs and a Contact Sheet for visual review. Without either installed, `.pptx` generation and structural checks still run normally.
+
+### Install
+
+Via `skills.sh`:
 
 ```bash
 npx skills add beacon-of-science/lucid-pptx
 ```
 
-### Option 2: Install as an Antigravity Plugin
+Or clone directly as an Antigravity plugin:
 
 ```bash
+# macOS / Linux
 git clone https://github.com/beacon-of-science/lucid-pptx.git ~/.gemini/config/plugins/lucid-pptx
-```
 
-Windows PowerShell:
-
-```powershell
+# Windows PowerShell
 git clone https://github.com/beacon-of-science/lucid-pptx.git "$env:USERPROFILE\.gemini\config\plugins\lucid-pptx"
 ```
 
-### Option 3: Offline Install from GitHub Releases
+<details>
+<summary>Other install options (standalone Skill / offline ZIP)</summary>
 
-Download from [Releases](https://github.com/beacon-of-science/lucid-pptx/releases) and verify against `SHA256SUMS.txt`:
+Download from [Releases](https://github.com/beacon-of-science/lucid-pptx/releases):
 
-- `lucid-pptx-skill-v3.8.0.zip`: unpack `lucid-pptx/` into `.agents/skills/`, `~/.claude/skills/`, `~/.codex/skills/`, or `~/.gemini/config/skills/`.
-- `lucid-pptx-plugin-v3.8.0.zip`: full Antigravity plugin archive for `~/.gemini/config/plugins/lucid-pptx/`.
+- `lucid-pptx-skill-v3.8.0.zip`: extract `lucid-pptx/` into `.agents/skills/`, `~/.claude/skills/`, `~/.codex/skills/`, or `~/.gemini/config/skills/`.
+- `lucid-pptx-plugin-v3.8.0.zip`: full Antigravity plugin bundle for `~/.gemini/config/plugins/lucid-pptx/`.
+- Verify downloads with `SHA256SUMS.txt`.
 
-## Requirements & Local Verification
+</details>
 
-- **Python 3.10+**
-- Recommended: [`uv`](https://docs.astral.sh/uv/) (PEP 723 metadata in scripts automatically installs `python-pptx>=1.0.2`, `lxml>=5.0.0`, `Pillow>=10.0.0`, `matplotlib>=3.9.0`, `numpy>=1.26.0`), or install those packages directly with `pip`.
-- Optional rendering: Microsoft PowerPoint (Windows COM) or LibreOffice + `pdftoppm`.
+### Just Talk to Your Assistant
+
+No CLI commands to memorize. Try asking:
+
+- `Draft an 8-slide outline for a tech talk on hot-key caching before building the PPT.`
+- `Turn this paper into a 10-minute thesis defense deck using school_template.potx.`
+- `Change only the title on slide 3 of report_v1.pptx to "Core Results" and leave every chart and other slide untouched.`
+- `I manually nudged slide 2 of rev_01.pptx in PowerPoint—check what I changed, keep it, and update the subtitle to "Final".`
+
+## Project Layout
+
+```text
+lucid-pptx/
+├── plugin.json                        # Plugin manifest
+├── skills/lucid-pptx/
+│   ├── SKILL.md                       # Skill entry point
+│   ├── references/                    # 9 on-demand design & workflow guides
+│   └── scripts/                       # Deck builder, palette, checks, diff & rendering
+└── demos/
+    ├── academic_bci_showcase/         # 7-slide academic talk example
+    ├── staged_workflow_demo/          # 3-slide staged workflow example
+    ├── style_grammar_comparison/      # 4-style comparison under identical color
+    ├── skill_behavior_eval/           # 24-scenario behavioral evaluation suite
+    ├── test_review_v37_12cases.py     # 12 lifecycle & edit-protection regressions
+    └── test_v3_audit_regressions.py   # 36 adversarial regression tests
+```
+
+<details>
+<summary>Running Checks Locally</summary>
+
+With `python-pptx`, `lxml`, `Pillow`, `matplotlib`, and `numpy` installed:
 
 ```bash
 python -B skills/lucid-pptx/scripts/validate_skill.py
@@ -72,13 +122,10 @@ python -B demos/test_review_v37_12cases.py
 python -B demos/test_v3_audit_regressions.py
 ```
 
-## v3.8.0 Verification Summary
+If using `uv`, replace `python -B` with `uv run` (plus matching `--with` packages for the test scripts).
 
-- `validate_skill.py`: `PASS` (`SKILL.md` 65 lines, `deck_cli.py` 891 lines, 9 top-level scripts, 10 `_core/` modules, 9 reference manuals, 22 documented CLI commands verified, 0 errors, 0 warnings).
-- `demos/test_review_v37_12cases.py`: `12/12 ALL_PASS`.
-- `demos/test_v3_audit_regressions.py`: `36/36 ALL_PASS`.
-- Behavioral evaluation suite (`demos/skill_behavior_eval/`): `24/24 PASS` locally (`S21–S24` executed by a fresh blind subagent with zero internal CLI flag hints).
+</details>
 
 ## License
 
-Released under the [MIT License](./LICENSE).
+[MIT License](./LICENSE) — Copyright (c) 2026 科学の灯塔
